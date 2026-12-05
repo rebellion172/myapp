@@ -1,0 +1,1221 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Главная / Симптомы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500&display=swap" rel="stylesheet" />
+  
+  <style>
+    /* ===== БАЗОВЫЕ СТИЛИ ===== */
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Onest', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #c9c9c9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* ===== КОНТЕЙНЕР ТЕЛЕФОНА ===== */
+    .phone {
+      width: 360px;
+      height: 800px;
+      background: #EFECF0;
+      border-radius: 24px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+    }
+
+    /* ===== ОСНОВНОЙ ЭКРАН ===== */
+    .main-screen {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      transition: filter 0.3s;
+      overflow-y: auto;
+    }
+    .main-screen.blurred { filter: brightness(0.6); pointer-events: none; }
+
+    /* ===== STATUS BAR ===== */
+    .status-bar { height: 52px; padding: 10px 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-shrink: 0; }
+    .status-bar__time { font-size: 14px; color: #1D1B20; line-height: 20px; letter-spacing: 1%; }
+    .status-bar__icons { display: flex; gap: 6px; align-items: center; margin-bottom: 2px; }
+    .status-bar__icon { color: #1D1B20; opacity: 0.7; }
+    .battery { width: 8px; height: 15px; border: 1.5px solid rgba(29, 27, 32, 0.3); border-radius: 3px; position: relative; display: inline-block; margin-left: 2px; }
+    .battery::after { content: ''; position: absolute; top: 2px; left: 2px; right: 2px; bottom: 5px; background: #1D1B20; border-radius: 1px; }
+
+    /* ===== APP BAR ===== */
+    .app-bar { height: 52px; padding: 8px 16px; display: flex; justify-content: center; align-items: center; flex-shrink: 0; }
+    .app-bar__headline { font-size: 18px; color: #1D1B20; text-align: center; line-height: 120%; }
+
+    /* ===== НЕДЕЛЯ ===== */
+    .week { display: flex; gap: 4px; padding: 0 16px; margin-top: 4px; flex-shrink: 0; }
+    .day-card { flex: 1; height: 59px; background: #FFFFFF; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer; border: none; padding: 8px 12px; font-family: inherit; transition: background 0.2s, color 0.2s; }
+    .day-card__dot { width: 6px; height: 6px; display: flex; align-items: center; justify-content: center; }
+    .day-card__weekday { font-size: 12px; color: #B4B4B4; line-height: 120%; }
+    .day-card__date { font-size: 14px; color: #5C5C5C; line-height: 120%; }
+    .day-card.is-active { background: #5C5C5C; }
+    .day-card.is-active .day-card__weekday, .day-card.is-active .day-card__date { color: #FFFFFF; }
+    .day-card.is-disabled { opacity: 0.5; cursor: default; }
+
+    /* ===== СЕГМЕНТЫ ===== */
+    .segmented { display: flex; margin: 12px 16px 0; background: #F9F9F9; border-radius: 20px; height: 29px; flex-shrink: 0; position: relative; }
+    .segmented__item { flex: 1; border-radius: 20px; border: none; background: transparent; font-family: inherit; font-size: 11px; color: #5C5C5C; cursor: pointer; transition: 0.2s; z-index: 1; }
+    .segmented__item.is-active { background: #5C5C5C; color: #FFFFFF; }
+
+    /* ===== ОБЩИЕ КАРТОЧКИ ===== */
+    .card { margin: 12px 16px 0; border-radius: 16px; background: #FFFFFF; flex-shrink: 0; }
+    
+    /* ===== КАРТОЧКА ДНЯ БЕЗ ОТМЕТКИ ===== */
+    .card--summary--day {
+      height: 191px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+    }
+    .summary__icon {
+      width: 36px;
+      height: 36px;
+      background: #EFECF0;
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #B4B4B4;
+      margin-bottom: 8px;
+    }
+    .summary__body { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .summary__title { font-size: 14px; color: #1D1B20; line-height: 120%; }
+    .summary__subtitle { font-size: 12px; color: #8D8D8D; line-height: 120%; max-width: 164px; }
+
+    /* ===== КАРТОЧКА ВОПРОСА ===== */
+    .card--question { padding: 16px 8px 8px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .question__title { font-size: 18px; color: #1D1B20; text-align: center; line-height: 120%; font-weight: 400; max-width: 205px; }
+    .question__options { display: flex; gap: 8px; width: 100%; }
+    .option { flex: 1; background: #EEEEEE; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 8px; border: none; cursor: pointer; font-family: inherit; height: 152px; }
+    .option__icon { width: 36px; height: 36px; background: #FFFFFF; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #1D1B20; }
+    .option__labels { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .option__title { font-size: 14px; color: #1D1B20; line-height: 120%; }
+    .option__hint { font-size: 11px; color: #5C5C5C; line-height: 120%; }
+
+    /* ===== КАРТОЧКА МЕСЯЧНОЙ СВОДКИ ===== */
+    .card--summary--month {
+      padding: 16px 12px 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .month-header { font-size: 14px; color: #1D1B20; margin-bottom: 4px; }
+    .month-progress-track { width: 100%; height: 8px; background: #EBEBEB; border: 1px solid #1D1B20; border-radius: 20px; box-sizing: border-box; position: relative; overflow: hidden; }
+    .month-progress-fill { height: 100%; background: #8D8D8D; border-radius: 20px 0 0 20px; transition: width 0.3s; }
+    .month-stats-row { display: flex; justify-content: space-between; width: 100%; padding: 0 4px; }
+    .month-stat-col { display: flex; flex-direction: column; gap: 4px; width: 30%; }
+    .month-stat-label { font-size: 12px; color: #8D8D8D; line-height: 120%; }
+    .month-stat-num { font-size: 36px; color: #5C5C5C; line-height: 120%; }
+    .month-footer { display: flex; flex-direction: column; gap: 4px; padding: 0 4px; }
+    .month-footer-label { font-size: 12px; color: #8D8D8D; }
+    .month-footer-value { font-size: 12px; color: #1D1B20; }
+
+    /* ===== КАРТОЧКА ПОЛОЖИТЕЛЬНОЙ ОТМЕТКИ (ДА) ===== */
+    .card--positive {
+      padding: 16px 12px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .positive-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #D9D9D9;
+      width: 100%;
+    }
+    .positive-icon { width: 36px; height: 36px; background: #EFECF0; border-radius: 50px; display: flex; align-items: center; justify-content: center; color: #5C5C5C; }
+    .positive-title { font-size: 14px; color: #1D1B20; text-align: center; }
+    .positive-subtitle { font-size: 12px; color: #8D8D8D; text-align: center; }
+
+    .positive-note { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+    .note-header { display: flex; justify-content: space-between; align-items: center; }
+    .note-title { font-size: 14px; color: #1D1B20; }
+    .btn-note-action { display: flex; align-items: center; gap: 4px; background: none; border: none; font-family: inherit; font-size: 10px; color: #1D1B20; cursor: pointer; padding: 0; }
+    .btn-note-action svg { width: 16px; height: 16px; }
+    .note-content { font-size: 12px; color: #8D8D8D; line-height: 120%; word-break: break-word; }
+    .note-empty { font-size: 12px; color: #8D8D8D; }
+
+    /* ===== КАРТОЧКА СОХРАНЕННЫХ СИМПТОМОВ (НЕТ) ===== */
+    .card--saved { padding: 16px 12px 8px 12px; display: flex; flex-direction: column; gap: 16px; }
+    .saved-section { display: flex; flex-direction: column; gap: 4px; }
+    .saved-title { font-size: 14px; color: #1D1B20; line-height: 120%; }
+    .saved-value { font-size: 12px; color: #8D8D8D; line-height: 120%; }
+    
+    .saved-chips { display: flex; flex-wrap: wrap; gap: 2px; }
+    .chip-small { padding: 4px 8px; border: 1px solid #E0E0E0; border-radius: 12px; font-size: 10px; color: #1D1B20; white-space: nowrap; }
+
+    .divider { height: 1px; background: #D9D9D9; width: 100%; margin: 4px 0; }
+
+    .saved-note-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; min-height: 24px; }
+    
+    .btn-icon-text { display: flex; align-items: center; gap: 4px; background: none; border: none; font-family: inherit; font-size: 12px; color: #1D1B20; cursor: pointer; padding: 0; }
+    .btn-icon-text svg { width: 16px; height: 16px; }
+
+    .note-actions-edit { display: flex; gap: 12px; }
+
+    .note-text { font-size: 12px; color: #8D8D8D; line-height: 120%; word-break: break-word; }
+    .note-text.is-clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .btn-toggle-note { display: flex; align-items: center; gap: 2px; background: none; border: none; font-family: inherit; font-size: 12px; color: #1D1B20; cursor: pointer; padding: 0; margin-top: 8px; font-weight: 500; }
+    .btn-toggle-note svg { width: 14px; height: 14px; }
+
+    .note-edit-area { background: #EFECF0; border: 1px solid #D9D9D9; border-radius: 12px; padding: 8px; min-height: 100px; width: 100%; resize: none; font-family: inherit; font-size: 12px; color: #1D1B20; outline: none; line-height: 120%; }
+
+    /* Кнопка "Изменить запись" */
+    .btn-edit-record {
+      margin: 12px 16px 0; height: 30px; border: 1px solid #5C5C5C; border-radius: 16px;
+      background: transparent; color: #5C5C5C; font-family: inherit; font-size: 10px;
+      cursor: pointer; display: flex; justify-content: center; align-items: center;
+    }
+
+    /* ===== НИЖНЯЯ НАВИГАЦИЯ ===== */
+    .bottom-nav { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); background: #FFFFFF; border-radius: 100px; padding: 4px; display: flex; gap: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); z-index: 10; }
+    .nav-item { width: 48px; height: 48px; border-radius: 50%; border: none; background: #F9F9F9; color: #5C5C5C; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.2s; }
+    .nav-item.is-active { background: #5C5C5C; color: #FFFFFF; }
+    .nav-item svg { width: 24px; height: 24px; }
+
+    /* ===== GESTURE BAR & TOAST ===== */
+    .gesture-bar { position: absolute; bottom: 0; left: 0; width: 100%; height: 24px; display: flex; justify-content: center; align-items: flex-end; padding-bottom: 8px; z-index: 10; }
+    .gesture-bar__handle { width: 108px; height: 4px; background: #1D1B20; border-radius: 12px; }
+    .toast { position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(10px); background: rgba(0, 0, 0, 0.8); color: white; padding: 10px 16px; border-radius: 8px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; white-space: nowrap; z-index: 100; }
+    .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ===== ПУШ-УВЕДОМЛЕНИЕ (SNACKBAR) ===== */
+    .snackbar {
+      position: absolute; bottom: 90px; left: 16px; right: 16px;
+      background: #FFFFFF; border-radius: 12px; padding: 8px 8px 8px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transform: translateY(100px); opacity: 0; pointer-events: none;
+      transition: transform 0.3s, opacity 0.3s; z-index: 300;
+    }
+    .snackbar.is-visible { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .snackbar__text { font-size: 14px; color: #1D1B20; }
+    .snackbar__btn {
+      background: #5C5C5C; color: #FFFFFF; border-radius: 100px;
+      padding: 8px 16px; border: none; font-family: inherit;
+      font-size: 12px; cursor: pointer; white-space: nowrap;
+    }
+
+    /* ===== МОДАЛЬНОЕ ОКНО "ИЗМЕНЕНИЕ ОТВЕТА" (ПОП-АП) ===== */
+    .edit-choice-overlay {
+      position: absolute; inset: 0; background: rgba(29, 27, 32, 0.8); z-index: 150;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    }
+    .edit-choice-overlay.is-open { opacity: 1; pointer-events: auto; }
+    
+    .edit-choice-card {
+      width: 328px; background: #FFFFFF; border-radius: 16px;
+      padding: 16px 8px 8px 8px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .edit-choice-header { text-align: center; display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+    .edit-choice-title { font-size: 18px; color: #1D1B20; line-height: 120%; }
+    .edit-choice-subtitle { font-size: 12px; color: #8D8D8D; line-height: 120%; max-width: 224px; margin: 0 auto; }
+
+    .edit-choice-options { display: flex; gap: 8px; }
+    .edit-choice-btn {
+      flex: 1; height: 152px; background: #EEEEEE; border-radius: 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; padding: 8px; border: none; cursor: pointer; font-family: inherit;
+    }
+    .edit-choice-btn.current-state { border: 1px solid #5C5C5C; }
+    
+    .edit-choice-btn__icon {
+      width: 36px; height: 36px; background: #FFFFFF; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; color: #1D1B20;
+    }
+    .edit-choice-btn__labels { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+    .edit-choice-btn__title { font-size: 14px; color: #1D1B20; line-height: 120%; }
+    .edit-choice-btn__hint { font-size: 11px; color: #5C5C5C; line-height: 120%; }
+
+    .edit-choice-cancel {
+      height: 38px; border-radius: 16px; background: #EFECF0; color: #5C5C5C;
+      border: none; font-family: inherit; font-size: 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; margin-top: 4px;
+    }
+
+    /* ===== НИЖНЕЕ МОДАЛЬНОЕ ОКНО (СИМПТОМЫ) ===== */
+    .modal-overlay {
+      position: absolute; inset: 0; background: rgba(29, 27, 32, 0.8); z-index: 200;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    }
+    .modal-overlay.is-open { opacity: 1; pointer-events: auto; }
+    .bottom-sheet {
+      width: 100%; height: 584px; max-height: 90vh; background: #FFFFFF;
+      border-radius: 16px 16px 0 0; display: flex; flex-direction: column;
+      transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative;
+    }
+    .modal-overlay.is-open .bottom-sheet { transform: translateY(0); }
+    .drag-handle-area { width: 100%; height: 24px; display: flex; justify-content: center; align-items: center; cursor: grab; flex-shrink: 0; position: absolute; top: -24px; }
+    .drag-handle { width: 48px; height: 4px; background: #FFFFFF; border-radius: 10px; }
+    .sheet-content { flex: 1; overflow-y: auto; padding: 16px 16px 8px 16px; display: flex; flex-direction: column; gap: 16px; }
+    .sheet-title { font-size: 16px; color: #1D1B20; line-height: 120%; margin-bottom: 8px; }
+
+    .severity-list { display: flex; flex-direction: column; gap: 8px; }
+    .severity-option { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 4px 0; }
+    .severity-radio { width: 16px; height: 16px; border-radius: 50%; border: 1px solid #8D8D8D; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: 0.2s; }
+    .severity-option.selected .severity-radio { border-color: #1D1B20; background: #1D1B20; }
+    .severity-option.selected .severity-radio::after { content: ''; width: 6px; height: 6px; background: #FFFFFF; border-radius: 50%; }
+    .severity-label { font-size: 12px; color: #8D8D8D; line-height: 120%; }
+    .severity-option.selected .severity-label { color: #1D1B20; }
+
+    .symptoms-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .symptom-chip { padding: 8px; border: 1px solid #CFCFCF; border-radius: 12px; font-size: 12px; color: #8D8D8D; cursor: pointer; background: transparent; font-family: inherit; transition: 0.2s; }
+    .symptom-chip.selected { border-color: #1D1B20; background: #EFECF0; color: #1D1B20; }
+
+    .note-area { background: #EFECF0; border: 1px solid #D9D9D9; border-radius: 12px; padding: 8px; height: 100px; width: 100%; resize: none; font-family: inherit; font-size: 12px; color: #1D1B20; outline: none; line-height: 120%;}
+    .note-area::placeholder { color: #8D8D8D; }
+
+    .sheet-footer { padding: 8px 16px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; background: #FFFFFF; }
+    .btn-save, .btn-cancel { height: 38px; border-radius: 12px; border: none; font-family: inherit; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+    .btn-save { background: #C0C0C0; color: #FFFFFF; pointer-events: none; }
+    .btn-save.enabled { background: #1D1B20; pointer-events: auto; }
+    .btn-cancel { background: #EFECF0; color: #5C5C5C; }
+  </style>
+</head>
+<body>
+
+  <div class="phone">
+    <!-- ===== ОСНОВНОЙ ЭКРАН ===== -->
+    <div class="main-screen" id="mainScreen">
+      <!-- STATUS BAR -->
+      <div class="status-bar">
+        <span class="status-bar__time">9:30</span>
+        <div class="status-bar__icons">
+          <svg class="status-bar__icon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12.01 21.49 23.64 7c-.45-.34-4.93-4-11.64-4C5.28 3 .81 6.66.36 7l11.63 14.49.01.01.01-.01z"/></svg>
+          <svg class="status-bar__icon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M2 22h20V2z"/></svg>
+          <span class="battery"></span>
+        </div>
+      </div>
+
+      <!-- APP BAR -->
+      <div class="app-bar">
+        <div class="app-bar__headline" id="appBarTitle">1 декабря 2026</div>
+      </div>
+
+      <!-- НЕДЕЛЯ -->
+      <div class="week" id="week"></div>
+
+      <!-- СЕГМЕНТЫ -->
+      <div class="segmented" id="segmented">
+        <button class="segmented__item is-active" data-segment="day">Сводка за день</button>
+        <button class="segmented__item" data-segment="month">Сводка за декабрь</button>
+      </div>
+
+      <!-- ДИНАМИЧЕСКАЯ ЧАСТЬ -->
+      <section id="summaryContainer"></section>
+
+      <!-- КНОПКА ИЗМЕНИТЬ ЗАПИСЬ -->
+      <button class="btn-edit-record" id="btnEditRecord" style="display: none;">Изменить запись</button>
+
+      <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+      <nav class="bottom-nav" id="bottomNav">
+        <button class="nav-item is-active" data-nav="0" aria-label="Главная">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10.5L12 3.5L20 10.5V20H14V13.5H10V20H4Z" /></svg>
+        </button>
+        <button class="nav-item" data-nav="1" aria-label="Календарь">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M8 3v4M16 3v4M4 10h16" /><rect x="7.5" y="13" width="2" height="2" fill="currentColor" stroke="none" /><rect x="11" y="13" width="2" height="2" fill="currentColor" stroke="none" /><rect x="14.5" y="13" width="2" height="2" fill="currentColor" stroke="none" /><rect x="7.5" y="16.5" width="2" height="2" fill="currentColor" stroke="none" /><rect x="11" y="16.5" width="2" height="2" fill="currentColor" stroke="none" /><rect x="14.5" y="16.5" width="2" height="2" fill="currentColor" stroke="none" /></svg>
+        </button>
+        <button class="nav-item" data-nav="2" aria-label="Статистика">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2" /><rect x="7.5" y="12" width="2.5" height="4.5" fill="currentColor" stroke="none" /><rect x="11" y="7.5" width="2.5" height="9" fill="currentColor" stroke="none" /><rect x="14.5" y="13" width="2.5" height="3.5" fill="currentColor" stroke="none" /></svg>
+        </button>
+        <button class="nav-item" data-nav="3" aria-label="Настройки">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        </button>
+      </nav>
+
+      <div class="gesture-bar"><span class="gesture-bar__handle"></span></div>
+    </div>
+
+    <!-- ===== ПУШ-УВЕДОМЛЕНИЕ (SNACKBAR) ===== -->
+    <div class="snackbar" id="snackbar">
+      <span class="snackbar__text" id="snackbarText">Выбран ответ</span>
+      <button class="snackbar__btn" id="snackbarUndo">Отменить</button>
+    </div>
+
+    <!-- ===== ПОП-АП "ИЗМЕНЕНИЕ ОТВЕТА" ===== -->
+    <div class="edit-choice-overlay" id="editChoiceOverlay">
+      <div class="edit-choice-card">
+        <div class="edit-choice-header">
+          <div class="edit-choice-title">Изменение ответа</div>
+          <div class="edit-choice-subtitle">Сейчас отмечено были симптомы. Как отметить этот день?</div>
+        </div>
+        <div class="edit-choice-options">
+          <button class="edit-choice-btn" id="btnChoiceNoSymptoms">
+            <div class="edit-choice-btn__icon">
+              <svg width="16" height="13" viewBox="0 0 16 13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6.8 5.8 11 14.5 1.8"/></svg>
+            </div>
+            <div class="edit-choice-btn__labels">
+              <span class="edit-choice-btn__title">Симптомов не было</span>
+              <span class="edit-choice-btn__hint">Изменить ответ на противоположный</span>
+            </div>
+          </button>
+          
+          <button class="edit-choice-btn current-state" id="btnChoiceHadSymptoms">
+            <div class="edit-choice-btn__icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+            </div>
+            <div class="edit-choice-btn__labels">
+              <span class="edit-choice-btn__title">Были симптомы</span>
+              <span class="edit-choice-btn__hint">Редактировать симптомы и влияние</span>
+            </div>
+          </button>
+        </div>
+        <button class="edit-choice-cancel" id="btnEditChoiceCancel">Отмена</button>
+      </div>
+    </div>
+
+    <!-- ===== НИЖНЕЕ МОДАЛЬНОЕ ОКНО (СИМПТОМЫ) ===== -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="bottom-sheet" id="bottomSheet">
+        <div class="drag-handle-area" id="dragHandleArea">
+          <div class="drag-handle"></div>
+        </div>
+        <div class="sheet-content" id="sheetContent">
+          <div>
+            <div class="sheet-title">Насколько сильно симптомы мешали?</div>
+            <div class="severity-list" id="severityList">
+              <label class="severity-option" data-value="1"><div class="severity-radio"></div><span class="severity-label">Почти не мешали</span></label>
+              <label class="severity-option" data-value="2"><div class="severity-radio"></div><span class="severity-label">Немного мешали</span></label>
+              <label class="severity-option" data-value="3"><div class="severity-radio"></div><span class="severity-label">Заметно мешали</span></label>
+              <label class="severity-option" data-value="4"><div class="severity-radio"></div><span class="severity-label">Сильно мешали</span></label>
+              <label class="severity-option" data-value="5"><div class="severity-radio"></div><span class="severity-label">Сложно сосредоточиться</span></label>
+            </div>
+          </div>
+          <div>
+            <div class="sheet-title">Какие симптомы были?</div>
+            <div class="symptoms-list" id="symptomsList">
+              <button class="symptom-chip" type="button" data-symptom="Легкий насморк">Легкий насморк</button>
+              <button class="symptom-chip" type="button" data-symptom="Чихание">Чихание</button>
+              <button class="symptom-chip" type="button" data-symptom="Слезоточение">Слезоточение</button>
+              <button class="symptom-chip" type="button" data-symptom="Зуд">Зуд</button>
+              <button class="symptom-chip" type="button" data-symptom="Покраснение кожи">Покраснение кожи</button>
+              <button class="symptom-chip" type="button" data-symptom="Высыпания">Высыпания</button>
+              <button class="symptom-chip" type="button" data-symptom="Заложенность носа">Заложенность носа</button>
+            </div>
+          </div>
+          <div>
+            <div class="sheet-title">Заметка</div>
+            <textarea class="note-area" id="modalNoteArea" placeholder="Ваши наблюдения..."></textarea>
+          </div>
+        </div>
+        <div class="sheet-footer">
+          <button class="btn-save" id="btnSave" disabled>Сохранить изменения</button>
+          <button class="btn-cancel" id="btnCancel">Отмена</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    // ===== БАЗОВЫЕ ДАННЫЕ ДЛЯ ОТРИСОВКИ НЕДЕЛИ =====
+    const weekDays = [
+      { id: 'mon', weekday: 'пн', date: '30', disabled: false },
+      { id: 'tue', weekday: 'вт', date: '1', disabled: false },
+      { id: 'wed', weekday: 'ср', date: '2', disabled: false },
+      { id: 'thu', weekday: 'чт', date: '3', disabled: false },
+      { id: 'fri', weekday: 'пт', date: '4', disabled: false },
+      { id: 'sat', weekday: 'сб', date: '5', disabled: false },
+      { id: 'sun', weekday: 'вс', date: '6', disabled: true }
+    ];
+
+    // ===== ХРАНИЛИЩЕ СОСТОЯНИЙ ДНЕЙ =====
+    let daysStore = {};
+    weekDays.forEach(day => {
+      daysStore[day.id] = {
+        status: 'none', // 'none' | 'positive' | 'negative'
+        severity: '',
+        symptoms: [],
+        note: ''
+      };
+    });
+
+    // Глобальное состояние UI
+    let activeDayId = 'tue'; // По умолчанию 1 декабря
+    let isEditingNote = false;
+    let isNoteExpanded = false;
+    let currentSegment = 'day';
+    let originalEditState = null;
+    
+    // Состояние для Snackbar
+    let snackbarTimer = null;
+    let snackbarUndoCallback = null;
+
+    // DOM Элементы
+    const weekContainer = document.getElementById('week');
+    const appBarTitle = document.getElementById('appBarTitle');
+    const summaryContainer = document.getElementById('summaryContainer');
+    const btnEditRecord = document.getElementById('btnEditRecord');
+    const toastEl = document.getElementById('toast');
+    const segmentedItems = document.querySelectorAll('.segmented__item');
+    const navItems = document.querySelectorAll('.nav-item');
+    
+    // Snackbar
+    const snackbarEl = document.getElementById('snackbar');
+    const snackbarText = document.getElementById('snackbarText');
+    const snackbarUndo = document.getElementById('snackbarUndo');
+
+    // Поп-ап выбора
+    const editChoiceOverlay = document.getElementById('editChoiceOverlay');
+    const btnChoiceNoSymptoms = document.getElementById('btnChoiceNoSymptoms');
+    const btnChoiceHadSymptoms = document.getElementById('btnChoiceHadSymptoms');
+    const btnEditChoiceCancel = document.getElementById('btnEditChoiceCancel');
+
+    // Нижнее модальное окно
+    const modalOverlay = document.getElementById('modalOverlay');
+    const bottomSheet = document.getElementById('bottomSheet');
+    const btnCancel = document.getElementById('btnCancel');
+    const btnSave = document.getElementById('btnSave');
+    const severityList = document.getElementById('severityList');
+    const symptomsList = document.getElementById('symptomsList');
+    const modalNoteArea = document.getElementById('modalNoteArea');
+    const mainScreen = document.getElementById('mainScreen');
+
+    // SVG иконки
+    const dotInactiveSvg = `<svg width="6" height="6" viewBox="0 0 6 6" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="3" cy="3" r="2.5" stroke="#5C5C5C" stroke-width="1"/></svg>`;
+    const dotActiveSvg = `<svg width="6" height="6" viewBox="0 0 6 6" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="3" cy="3" r="3" fill="#FFFFFF"/></svg>`;
+    const dotMarkedSvg = `<svg width="6" height="6" viewBox="0 0 6 6" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="3" cy="3" r="3" fill="#5C5C5C"/></svg>`;
+    
+    const eventBusySvg = `<svg width="18" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M9.31 17l2.44-2.44L14.19 17l1.06-1.06-2.44-2.44 2.44-2.44L14.19 10l-2.44 2.44L9.31 10l-1.06 1.06 2.44 2.44-2.44 2.44L9.31 17zM19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>`;
+    
+    const positiveCheckSvg = `<svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="#5C5C5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6.8 5.8 11 14.5 1.8"/></svg>`;
+    
+    const cancelIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6m0-6l6 6" stroke-linecap="round"/></svg>`;
+    const saveIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>`;
+    const editIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`;
+    const addIconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14m-7-7h14"/></svg>`;
+    const arrowUpSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>`;
+    const arrowDownSvg = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+
+    // ===== ФУНКЦИИ =====
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('is-visible');
+      clearTimeout(toastEl._timer);
+      toastEl._timer = setTimeout(() => {
+        toastEl.classList.remove('is-visible');
+      }, 2500);
+    }
+
+    function getCurrentDay() {
+      return daysStore[activeDayId];
+    }
+
+    // Показ пуш-уведомления
+    function showSnackbar(text, undoFn) {
+      snackbarText.textContent = text;
+      snackbarEl.classList.add('is-visible');
+      
+      clearTimeout(snackbarTimer);
+      snackbarUndoCallback = undoFn;
+
+      snackbarTimer = setTimeout(() => {
+        snackbarEl.classList.remove('is-visible');
+        snackbarUndoCallback = null;
+      }, 3000);
+    }
+
+    // Обработчик кнопки "Отменить" в пуш-уведомлении
+    snackbarUndo.addEventListener('click', () => {
+      clearTimeout(snackbarTimer);
+      snackbarEl.classList.remove('is-visible');
+      if (snackbarUndoCallback) {
+        snackbarUndoCallback();
+        snackbarUndoCallback = null;
+      }
+    });
+
+    function renderWeek() {
+      weekContainer.innerHTML = '';
+      weekDays.forEach(day => {
+        const btn = document.createElement('button');
+        btn.className = 'day-card';
+        const isActive = day.id === activeDayId;
+        
+        if (isActive) btn.classList.add('is-active');
+        if (day.disabled) btn.classList.add('is-disabled');
+        
+        const dayData = daysStore[day.id];
+        const isMarked = dayData.status !== 'none';
+        
+        let dotIcon;
+        if (isActive) {
+          dotIcon = dotActiveSvg;
+        } else if (isMarked) {
+          dotIcon = dotMarkedSvg;
+        } else {
+          dotIcon = dotInactiveSvg;
+        }
+
+        btn.innerHTML = `
+          <span class="day-card__dot">${dotIcon}</span>
+          <span class="day-card__weekday">${day.weekday}</span>
+          <span class="day-card__date">${day.date}</span>
+        `;
+        
+        btn.addEventListener('click', () => {
+          if (day.disabled) return;
+          
+          activeDayId = day.id;
+          isEditingNote = false;
+          isNoteExpanded = false;
+          snackbarEl.classList.remove('is-visible'); // Скрываем пуш при смене дня
+          
+          const month = day.date === '30' ? 'ноября' : 'декабря';
+          appBarTitle.textContent = `${day.date} ${month} 2026`;
+
+          renderSummary();
+          renderWeek();
+        });
+
+        weekContainer.appendChild(btn);
+      });
+    }
+
+    function renderSummary() {
+      if (currentSegment === 'month') {
+        summaryContainer.innerHTML = getMonthSummaryHTML();
+        if (getCurrentDay().status === 'none') {
+          summaryContainer.innerHTML += getQuestionCardHTML();
+          bindQuestionCardEvents();
+        }
+        btnEditRecord.style.display = 'none';
+      } else {
+        const currentDay = getCurrentDay();
+        if (currentDay.status === 'positive') {
+          renderPositiveCard();
+          btnEditRecord.style.display = 'flex';
+        } else if (currentDay.status === 'negative') {
+          renderNegativeCard();
+          btnEditRecord.style.display = 'flex';
+        } else {
+          summaryContainer.innerHTML = getDaySummaryHTML() + getQuestionCardHTML();
+          btnEditRecord.style.display = 'none';
+          bindQuestionCardEvents();
+        }
+      }
+    }
+
+    // ===== HTML ГЕНЕРАТОРЫ =====
+
+    function getDaySummaryHTML() {
+      return `
+        <div class="card card--summary--day">
+          <div class="summary__icon">
+            ${eventBusySvg}
+          </div>
+          <div class="summary__body">
+            <div class="summary__title">День не отмечен</div>
+            <div class="summary__subtitle">Здесь появится сводка<br>после сохранения отметки</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getMonthSummaryHTML() {
+      let totalMarked = 0;
+      let positiveCount = 0;
+      let moderateCount = 0;
+      let severeCount = 0;
+      let symptomCounts = {};
+
+      Object.values(daysStore).forEach(day => {
+        if (day.status === 'positive') {
+          positiveCount++;
+          totalMarked++;
+        } else if (day.status === 'negative') {
+          totalMarked++;
+          if (['1', '2', '3'].includes(day.severity)) {
+            moderateCount++;
+          } else if (['4', '5'].includes(day.severity)) {
+            severeCount++;
+          }
+          
+          day.symptoms.forEach(sym => {
+            symptomCounts[sym] = (symptomCounts[sym] || 0) + 1;
+          });
+        }
+      });
+
+      const totalDaysInMonth = 31;
+      const progressPercent = (totalMarked / totalDaysInMonth) * 100;
+
+      let mostFrequentSymptom = '';
+      let maxCount = 0;
+      for (let [sym, count] of Object.entries(symptomCounts)) {
+        if (count > maxCount) {
+          maxCount = count;
+          mostFrequentSymptom = sym;
+        }
+      }
+      let frequentSymptomText = mostFrequentSymptom ? `${mostFrequentSymptom} ${maxCount} дн.` : 'Нет данных';
+
+      return `
+        <div class="card card--summary--month">
+          <div class="month-header">Отмечено дней: ${totalMarked}/${totalDaysInMonth}</div>
+          <div class="month-progress-track">
+            <div class="month-progress-fill" style="width: ${progressPercent}%"></div>
+          </div>
+          <div class="month-stats-row">
+            <div class="month-stat-col">
+              <span class="month-stat-label">Без<br>симптомов</span>
+              <span class="month-stat-num">${positiveCount}</span>
+            </div>
+            <div class="month-stat-col">
+              <span class="month-stat-label">Умеренно<br>мешали</span>
+              <span class="month-stat-num">${moderateCount}</span>
+            </div>
+            <div class="month-stat-col">
+              <span class="month-stat-label">Сильно<br>мешали</span>
+              <span class="month-stat-num">${severeCount}</span>
+            </div>
+          </div>
+          <div class="month-footer">
+            <span class="month-footer-label">Частый симптом:</span>
+            <span class="month-footer-value">${frequentSymptomText}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function getQuestionCardHTML() {
+      return `
+        <div class="card card--question" id="questionCard">
+          <h1 class="question__title">Этот день прошёл без симптомов аллергии?</h1>
+          <div class="question__options">
+            <button class="option" id="optionYes">
+              <span class="option__icon">
+                <svg width="16" height="13" viewBox="0 0 16 13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6.8 5.8 11 14.5 1.8"/></svg>
+              </span>
+              <span class="option__labels">
+                <span class="option__title">Да</span>
+                <span class="option__hint">Отметить день</span>
+              </span>
+            </button>
+            <button class="option" id="optionNo">
+              <span class="option__icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+              </span>
+              <span class="option__labels">
+                <span class="option__title">Нет</span>
+                <span class="option__hint">Указать симптомы</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindQuestionCardEvents() {
+      const btnYes = document.getElementById('optionYes');
+      const btnNo = document.getElementById('optionNo');
+      
+      if (btnYes) {
+        btnYes.addEventListener('click', () => {
+          // Сохраняем текущее состояние для Undo
+          const originalState = JSON.parse(JSON.stringify(getCurrentDay()));
+
+          getCurrentDay().status = 'positive';
+          getCurrentDay().severity = '';
+          getCurrentDay().symptoms = [];
+          
+          isEditingNote = false;
+          isNoteExpanded = false;
+          renderSummary();
+          renderWeek();
+          
+          // Показываем пуш
+          showSnackbar('Выбран ответ “Без симптомов”', () => {
+            daysStore[activeDayId] = originalState;
+            renderSummary();
+            renderWeek();
+          });
+        });
+      }
+      
+      if (btnNo) {
+        btnNo.addEventListener('click', () => {
+          openModal();
+        });
+      }
+    }
+
+    // --- Отрисовка карточки положительной отметки (Да) ---
+    function renderPositiveCard() {
+      const currentDay = getCurrentDay();
+      let noteHeaderHtml = '';
+      let noteBodyHtml = '';
+
+      if (isEditingNote) {
+        noteHeaderHtml = `
+          <div class="note-title">Заметка</div>
+          <div class="note-actions-edit">
+            <button class="btn-icon-text" id="btnInlineCancel">
+              Отменить ${cancelIconSvg}
+            </button>
+            <button class="btn-icon-text" id="btnInlineSave">
+              Сохранить ${saveIconSvg}
+            </button>
+          </div>
+        `;
+        noteBodyHtml = `
+          <textarea class="note-edit-area" id="inlineNoteArea">${currentDay.note}</textarea>
+        `;
+      } else {
+        noteHeaderHtml = `
+          <div class="note-title">Заметка</div>
+          <button class="btn-note-action" id="btnEditNote">
+            ${currentDay.note ? 'Редактировать' : 'Добавить'} 
+            ${currentDay.note ? editIconSvg : addIconSvg}
+          </button>
+        `;
+
+        if (currentDay.note) {
+          const isLong = currentDay.note.length > 60; 
+          const isClamped = isLong && !isNoteExpanded;
+          noteBodyHtml = `
+            <div class="note-content ${isClamped ? 'is-clamped' : ''}" id="noteText">${currentDay.note}</div>
+            ${isLong ? `
+              <button class="btn-toggle-note" id="btnToggleNote">
+                ${isNoteExpanded ? 'Свернуть' : 'Показать полностью'} 
+                ${isNoteExpanded ? arrowUpSvg : arrowDownSvg}
+              </button>
+            ` : ''}
+          `;
+        } else {
+          noteBodyHtml = `<div class="note-empty">Не добавлена</div>`;
+        }
+      }
+
+      summaryContainer.innerHTML = `
+        <div class="card card--positive">
+          <div class="positive-top">
+            <div class="positive-icon">
+              ${positiveCheckSvg}
+            </div>
+            <div class="positive-title">Симптомов не было</div>
+            <div class="positive-subtitle">Отметка сохранена</div>
+          </div>
+          <div class="positive-note">
+            <div class="note-header">
+              ${noteHeaderHtml}
+            </div>
+            <div class="note-body">
+              ${noteBodyHtml}
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (!isEditingNote) {
+        document.getElementById('btnEditNote').addEventListener('click', () => {
+          isEditingNote = true;
+          isNoteExpanded = false;
+          renderSummary();
+          setTimeout(() => {
+            const textarea = document.getElementById('inlineNoteArea');
+            if (textarea) {
+              textarea.focus();
+              textarea.selectionStart = textarea.selectionEnd = textarea.value.length;
+            }
+          }, 50);
+        });
+
+        const btnToggle = document.getElementById('btnToggleNote');
+        if (btnToggle) {
+          btnToggle.addEventListener('click', () => {
+            isNoteExpanded = !isNoteExpanded;
+            renderSummary();
+          });
+        }
+      } else {
+        document.getElementById('btnInlineCancel').addEventListener('click', () => {
+          isEditingNote = false;
+          isNoteExpanded = false;
+          renderSummary();
+        });
+
+        document.getElementById('btnInlineSave').addEventListener('click', () => {
+          const newNote = document.getElementById('inlineNoteArea').value;
+          getCurrentDay().note = newNote;
+          isEditingNote = false;
+          isNoteExpanded = false;
+          renderSummary();
+          showToast('Заметка обновлена');
+        });
+      }
+    }
+
+    // --- Отрисовка карточки сохраненных симптомов (Нет) ---
+    function renderNegativeCard() {
+      const currentDay = getCurrentDay();
+      const severityLabels = {
+        '1': 'Почти не мешали', '2': 'Немного мешали', '3': 'Заметно мешали', '4': 'Сильно мешали', '5': 'Сложно сосредоточиться'
+      };
+      const severityText = severityLabels[currentDay.severity] || 'Не указано';
+
+      let symptomsHtml = '';
+      if (currentDay.symptoms.length > 0) {
+        currentDay.symptoms.forEach(sym => {
+          symptomsHtml += `<span class="chip-small">${sym}</span>`;
+        });
+      }
+
+      let noteHeaderHtml = '';
+      let noteBodyHtml = '';
+      
+      if (isEditingNote) {
+        noteHeaderHtml = `
+          <div class="saved-title">Заметка</div>
+          <div class="note-actions-edit">
+            <button class="btn-icon-text" id="btnInlineCancel">
+              Отменить ${cancelIconSvg}
+            </button>
+            <button class="btn-icon-text" id="btnInlineSave">
+              Сохранить ${saveIconSvg}
+            </button>
+          </div>
+        `;
+        noteBodyHtml = `
+          <textarea class="note-edit-area" id="inlineNoteArea">${currentDay.note}</textarea>
+        `;
+      } else {
+        noteHeaderHtml = `
+          <div class="saved-title">Заметка</div>
+          <button class="btn-icon-text" id="btnEditNote">
+            ${currentDay.note ? 'Редактировать' : 'Добавить'} ${editIconSvg}
+          </button>
+        `;
+
+        if (currentDay.note) {
+          const isLong = currentDay.note.length > 60; 
+          const isClamped = isLong && !isNoteExpanded;
+          
+          noteBodyHtml = `
+            <div class="note-text ${isClamped ? 'is-clamped' : ''}" id="noteText">${currentDay.note}</div>
+            ${isLong ? `
+              <button class="btn-toggle-note" id="btnToggleNote">
+                ${isNoteExpanded ? 'Свернуть' : 'Показать полностью'} 
+                ${isNoteExpanded ? arrowUpSvg : arrowDownSvg}
+              </button>
+            ` : ''}
+          `;
+        } else {
+          noteBodyHtml = `<div class="note-text" style="color:#B4B4B4; font-style:italic;">Заметки нет</div>`;
+        }
+      }
+
+      summaryContainer.innerHTML = `
+        <div class="card card--saved">
+          <div class="saved-section">
+            <div class="saved-title">Влияние симптомов</div>
+            <div class="saved-value">${severityText}</div>
+          </div>
+          
+          <div class="saved-section">
+            <div class="saved-title">Симптомы</div>
+            <div class="saved-chips">${symptomsHtml || '<span class="saved-value">Не выбраны</span>'}</div>
+          </div>
+          
+          <div class="divider"></div>
+          
+          <div class="saved-section">
+            <div class="saved-note-header">
+              ${noteHeaderHtml}
+            </div>
+            <div class="saved-note-body">
+              ${noteBodyHtml}
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (!isEditingNote) {
+        document.getElementById('btnEditNote').addEventListener('click', () => {
+          isEditingNote = true;
+          isNoteExpanded = false;
+          renderSummary();
+          setTimeout(() => {
+            const textarea = document.getElementById('inlineNoteArea');
+            if (textarea) {
+              textarea.focus();
+              textarea.selectionStart = textarea.selectionEnd = textarea.value.length;
+            }
+          }, 50);
+        });
+
+        const btnToggle = document.getElementById('btnToggleNote');
+        if (btnToggle) {
+          btnToggle.addEventListener('click', () => {
+            isNoteExpanded = !isNoteExpanded;
+            renderSummary();
+          });
+        }
+      } else {
+        document.getElementById('btnInlineCancel').addEventListener('click', () => {
+          isEditingNote = false;
+          isNoteExpanded = false;
+          renderSummary();
+        });
+
+        document.getElementById('btnInlineSave').addEventListener('click', () => {
+          const newNote = document.getElementById('inlineNoteArea').value;
+          getCurrentDay().note = newNote;
+          isEditingNote = false;
+          isNoteExpanded = false;
+          renderSummary();
+          showToast('Заметка обновлена');
+        });
+      }
+    }
+
+    // ===== ЛОГИКА ПОП-АПА ИЗМЕНЕНИЯ =====
+    function showEditChoiceModal() {
+      editChoiceOverlay.classList.add('is-open');
+    }
+
+    function hideEditChoiceModal() {
+      editChoiceOverlay.classList.remove('is-open');
+    }
+
+    btnChoiceNoSymptoms.addEventListener('click', () => {
+      const originalState = JSON.parse(JSON.stringify(getCurrentDay()));
+      
+      const currentDay = getCurrentDay();
+      currentDay.status = 'positive';
+      currentDay.severity = '';
+      currentDay.symptoms = [];
+      
+      hideEditChoiceModal();
+      renderSummary();
+      renderWeek();
+      
+      showSnackbar('Выбран ответ “Без симптомов”', () => {
+        daysStore[activeDayId] = originalState;
+        renderSummary();
+        renderWeek();
+      });
+    });
+
+    btnChoiceHadSymptoms.addEventListener('click', () => {
+      hideEditChoiceModal();
+      openModal(true);
+    });
+
+    btnEditChoiceCancel.addEventListener('click', () => {
+      hideEditChoiceModal();
+    });
+
+    // ===== ЛОГИКА НИЖНЕГО МОДАЛЬНОГО ОКНА =====
+    
+    function checkIfChanged() {
+      if (!originalEditState) return;
+      
+      const currentSeverity = document.querySelector('.severity-option.selected')?.dataset.value || '';
+      const currentSymptoms = Array.from(document.querySelectorAll('.symptom-chip.selected')).map(chip => chip.dataset.symptom);
+      const currentNote = modalNoteArea.value;
+
+      let hasChanged = false;
+
+      if (currentSeverity !== originalEditState.severity) hasChanged = true;
+
+      if (!hasChanged) {
+        if (currentSymptoms.length !== originalEditState.symptoms.length) {
+          hasChanged = true;
+        } else {
+          const sortedCurrent = [...currentSymptoms].sort();
+          const sortedOriginal = [...originalEditState.symptoms].sort();
+          if (JSON.stringify(sortedCurrent) !== JSON.stringify(sortedOriginal)) {
+            hasChanged = true;
+          }
+        }
+      }
+
+      if (!hasChanged && currentNote !== originalEditState.note) {
+        hasChanged = true;
+      }
+
+      if (hasChanged) {
+        btnSave.disabled = false;
+        btnSave.classList.add('enabled');
+      } else {
+        btnSave.disabled = true;
+        btnSave.classList.remove('enabled');
+      }
+    }
+
+    document.querySelectorAll('.severity-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('.severity-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        checkIfChanged();
+      });
+    });
+
+    document.querySelectorAll('.symptom-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        chip.classList.toggle('selected');
+        checkIfChanged();
+      });
+    });
+
+    modalNoteArea.addEventListener('input', checkIfChanged);
+
+    function openModal(isEditing = false) {
+      modalOverlay.classList.add('is-open');
+      mainScreen.classList.add('blurred');
+      
+      const currentDay = getCurrentDay();
+
+      originalEditState = {
+        severity: currentDay.severity,
+        symptoms: [...currentDay.symptoms],
+        note: currentDay.note
+      };
+
+      document.querySelectorAll('.severity-option').forEach(opt => {
+        opt.classList.remove('selected');
+        if (isEditing && opt.dataset.value === currentDay.severity) opt.classList.add('selected');
+      });
+      
+      document.querySelectorAll('.symptom-chip').forEach(chip => {
+        chip.classList.remove('selected');
+        if (isEditing && currentDay.symptoms.includes(chip.dataset.symptom)) chip.classList.add('selected');
+      });
+
+      modalNoteArea.value = isEditing ? currentDay.note : '';
+
+      btnSave.disabled = true;
+      btnSave.classList.remove('enabled');
+    }
+
+    function closeModal(shouldReset = true) {
+      modalOverlay.classList.remove('is-open');
+      mainScreen.classList.remove('blurred');
+      originalEditState = null;
+    }
+
+    btnCancel.addEventListener('click', () => closeModal(true));
+    
+    btnSave.addEventListener('click', () => {
+      if (btnSave.disabled) return;
+      
+      const selectedSeverityOpt = document.querySelector('.severity-option.selected');
+      const selectedSymptomsChips = document.querySelectorAll('.symptom-chip.selected');
+      
+      const originalState = JSON.parse(JSON.stringify(getCurrentDay()));
+      
+      const dayData = getCurrentDay();
+      dayData.severity = selectedSeverityOpt ? selectedSeverityOpt.dataset.value : '';
+      dayData.symptoms = Array.from(selectedSymptomsChips).map(chip => chip.dataset.symptom);
+      dayData.note = modalNoteArea.value;
+      
+      dayData.status = 'negative';
+      isEditingNote = false;
+      isNoteExpanded = false;
+      
+      closeModal(false);
+      renderSummary();
+      renderWeek();
+      
+      // Показываем пуш
+      showSnackbar('Выбран ответ “С симптомами”', () => {
+        daysStore[activeDayId] = originalState;
+        renderSummary();
+        renderWeek();
+      });
+    });
+
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) closeModal(true);
+    });
+
+    // Свайп вниз
+    let startY = 0;
+    let currentY = 0;
+    let isDragging = false;
+    const dragHandleArea = document.getElementById('dragHandleArea');
+
+    dragHandleArea.addEventListener('touchstart', (e) => {
+      startY = e.touches[0].clientY;
+      isDragging = true;
+      bottomSheet.style.transition = 'none';
+    });
+
+    dragHandleArea.addEventListener('touchmove', (e) => {
+      if (!isDragging) return;
+      currentY = e.touches[0].clientY;
+      const deltaY = currentY - startY;
+      if (deltaY > 0) bottomSheet.style.transform = `translateY(${deltaY}px)`;
+    });
+
+    dragHandleArea.addEventListener('touchend', () => {
+      isDragging = false;
+      bottomSheet.style.transition = 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+      const deltaY = currentY - startY;
+      if (deltaY > 100) {
+        closeModal(true);
+        bottomSheet.style.transform = '';
+      } else {
+        bottomSheet.style.transform = 'translateY(0)';
+      }
+    });
+
+    btnEditRecord.addEventListener('click', () => {
+      const currentDay = getCurrentDay();
+      if (currentDay.status === 'negative') {
+        showEditChoiceModal();
+      } else if (currentDay.status === 'positive') {
+        openModal(true);
+      }
+    });
+
+    segmentedItems.forEach(item => {
+      item.addEventListener('click', () => {
+        segmentedItems.forEach(i => i.classList.remove('is-active'));
+        item.classList.add('is-active');
+        currentSegment = item.dataset.segment;
+        renderSummary();
+      });
+    });
+
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        navItems.forEach(i => i.classList.remove('is-active'));
+        item.classList.add('is-active');
+        if (item.dataset.nav !== '0') showToast('Этот раздел в разработке');
+      });
+    });
+
+    // ===== ИНИЦИАЛИЗАЦИЯ =====
+    renderWeek();
+    renderSummary();
+  </script>
+</body>
+</html>
